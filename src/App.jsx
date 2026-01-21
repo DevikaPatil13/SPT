@@ -1,4 +1,5 @@
 import { Routes, Route, useLocation } from "react-router-dom";
+import React from 'react'; // React import asne garjeche aahe
 
 // --- STUDENT PAGES ---
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -15,7 +16,7 @@ import Resourcevolt from "./pages/student/ResourceVoult";
 /// --- TEACHER COMPONENTS & LAYOUT ---
 import TeacherLayout from "./components/teacher/TeacherLayout";
 
-// --- TEACHER PAGES (Total 8 Pages) ---
+// --- TEACHER PAGES ---
 import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import AttendanceManager from "./pages/teacher/AttendanceManager";
 import ResourceVault from "./pages/teacher/ResourceVault";
@@ -50,6 +51,13 @@ function App() {
   const location = useLocation();
   const isCollegePage = location.pathname === "/";
 
+  // --- 💡 STUDENT INFO (Ata SY sathi set aahe) ---
+  // Jeva tu login logic add karshil, teva he data Database/Auth madhun yeil
+  const studentInfo = {
+    year: "SY",
+    semester: "Semester 3"
+  };
+
   return (
     <>
       <Routes>
@@ -62,32 +70,17 @@ function App() {
 
         {/* --- 🚀 TEACHER PANEL ROUTES --- */}
         <Route path="/teacher-dashboard" element={<TeacherLayout />}>
-          {/* १. Dashboard (Overview) */}
           <Route index element={<TeacherDashboard />} />
-
-          {/* २. Attendance Management */}
           <Route path="attendance" element={<AttendanceManager />} />
-
-          {/* ३. Resource Vault (Study Materials) */}
           <Route path="resources" element={<ResourceVault />} />
-
-          {/* ४. Class Roster (Student List) */}
           <Route path="roster" element={<ClassRoster />} />
-
-          {/* ५. Announcements (Broadcast) */}
           <Route path="broadcast" element={<Broadcast />} />
-
-          {/* ६. Student Query Hub */}
           <Route path="query-hub" element={<StudentQueryHub />} />
-
-          {/* ७. Assignment Control */}
           <Route path="assignments" element={<AssignmentControl />} />
-
-          {/* ८. Teacher Settings */}
           <Route path="settings" element={<Settings />} />
         </Route>
 
-        {/* --- STUDENT DASHBOARD --- */}
+        {/* --- 📱 STUDENT DASHBOARD --- */}
         <Route path="/student-dashboard" element={<StudentDashboard />}>
           <Route index element={<Overview />} />
           <Route path="assignments" element={<Assignments />} />
@@ -95,12 +88,18 @@ function App() {
           <Route path="attendance" element={<StdAttendance />} />
           <Route path="student-settings" element={<StudentSettings />} />
           <Route path="contact-teacher" element={<ContactTeacher />} />
-          <Route path="student-notice-board" element={<StudentNoticeBoard />} />
+          
+          {/* ⚠️ HE LINE UPDATE KELI AAHE: studentInfo pathavli aahe */}
+          <Route 
+            path="student-notice-board" 
+            element={<StudentNoticeBoard userYear={studentInfo.year} />} 
+          />
+          
           <Route path="academic" element={<AcademicRecords />} />
           <Route path="resources" element={<Resourcevolt />} />
         </Route>
 
-        {/* --- ADMIN DASHBOARD --- */}
+        {/* --- 🛡️ ADMIN DASHBOARD --- */}
         <Route path="/admin-dashboard/*" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="students" element={<AdminStudents />} />

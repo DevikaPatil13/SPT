@@ -56,7 +56,7 @@ const StudentDashboard = () => {
             <GraduationCap className="text-white" size={22} />
           </div>
           {isSidebarOpen && (
-            <span className="text-lg font-black tracking-tight text-white whitespace-nowrap">YCM PORTAL</span>
+            <span className="text-lg font-black tracking-tight text-white whitespace-nowrap">STUDENT PORTAL</span>
           )}
         </div>
 

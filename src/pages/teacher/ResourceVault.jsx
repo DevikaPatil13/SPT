@@ -1,124 +1,104 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 // eslint-disable-next-line
-import { motion } from 'framer-motion';
-import { 
-  FileUp, FolderPlus, Search, FileText, 
-  Video, Link as LinkIcon, MoreVertical, Trash2, Download 
-} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, FileText, Link, Trash2, BookOpen, Download, Search, FolderPlus } from 'lucide-react';
 
-const ResourceVault = () => {
-  const [activeTab, setActiveTab] = useState('All');
+const TeacherResourceVault = () => {
+  const [resources, setResources] = useState([]);
+  const [title, setTitle] = useState("");
+  const [link, setLink] = useState("");
+  const [category, setCategory] = useState("Notes");
 
-  const resources = [
-    { id: 1, title: "Java_Basics_Unit1.pdf", type: "PDF", size: "2.4 MB", date: "Jan 15, 2026" },
-    { id: 2, title: "Data_Structures_Lecture.mp4", type: "Video", size: "45 MB", date: "Jan 18, 2026" },
-    { id: 3, title: "Assignment_Guidelines.docx", type: "Doc", size: "1.1 MB", date: "Jan 20, 2026" },
-    { id: 4, title: "Reference_Links_List", type: "Link", size: "-", date: "Jan 21, 2026" },
-  ];
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem('resources_SY') || '[]');
+    setResources(saved);
+  }, []);
+
+  const handleUpload = () => {
+    if (!title || !link) return alert("Please fill Title and Link!");
+    
+    const newResource = {
+      id: Date.now(),
+      title,
+      link,
+      category,
+      date: new Date().toLocaleDateString(),
+    };
+
+    const updated = [newResource, ...resources];
+    setResources(updated);
+    localStorage.setItem('resources_SY', JSON.stringify(updated));
+    setTitle(""); setLink("");
+    window.dispatchEvent(new Event('storage'));
+  };
+
+  const deleteResource = (id) => {
+    const filtered = resources.filter(r => r.id !== id);
+    setResources(filtered);
+    localStorage.setItem('resources_SY', JSON.stringify(filtered));
+    window.dispatchEvent(new Event('storage'));
+  };
 
   return (
-  
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }} 
-      animate={{ opacity: 1, y: 0 }} 
-      className="space-y-8 pb-10"
-    >
-      {/* --- HEADER --- */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
-            Resource <span className="text-emerald-500">Vault</span>
-          </h1>
-          <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mt-1">
-            Manage Study Materials & Lecture Notes
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 rounded-2xl font-black text-[11px] uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
-            <FolderPlus size={18} className="text-blue-500" />
-            New Folder
-          </button>
-          <button className="flex items-center gap-2 px-6 py-3 bg-emerald-500 rounded-2xl font-black text-[11px] uppercase tracking-widest text-white hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20">
-            <FileUp size={18} />
-            Upload File
-          </button>
-        </div>
-      </div>
-
-      {/* --- SEARCH & TABS --- */}
-      <div className="flex flex-col lg:flex-row gap-6 items-center justify-between bg-white p-4 rounded-[2.5rem] border border-slate-100 shadow-sm">
-        <div className="flex gap-2 overflow-x-auto p-1 no-scrollbar">
-          {['All', 'Notes', 'Videos', 'Assignments', 'Links'].map((tab) => (
-            <button 
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-6 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all ${
-                activeTab === tab ? 'bg-slate-800 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-50'
-              }`}
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 bg-[#f8fafc] min-h-screen space-y-10">
+      
+      {/* --- HEADER BOX (Your Signature Style) --- */}
+      <div className="bg-[#111827] p-10 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
+        <div className="relative z-10">
+          <h1 className="text-4xl font-black tracking-tighter italic">Resource <span className="text-emerald-500">Vault.</span></h1>
+          <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-2">Upload Study Material & Links</p>
+          
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <input 
+              type="text" placeholder="Material Title (e.g. Unit 1 Notes)" 
+              className="md:col-span-2 bg-white/10 border border-white/20 rounded-2xl px-6 py-4 outline-none focus:ring-2 ring-emerald-500 text-sm" 
+              value={title} onChange={(e) => setTitle(e.target.value)} 
+            />
+            <select 
+              className="bg-white/10 border border-white/20 rounded-2xl px-6 py-4 outline-none focus:ring-2 ring-emerald-500 text-sm text-slate-300"
+              value={category} onChange={(e) => setCategory(e.target.value)}
             >
-              {tab}
+              <option value="Notes" className="text-black">Notes</option>
+              <option value="PDF" className="text-black">PDF Document</option>
+              <option value="Link" className="text-black">Video Link</option>
+            </select>
+            <button onClick={handleUpload} className="bg-emerald-500 hover:bg-emerald-600 px-8 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/20">
+              <FolderPlus size={18} /> Add Material
             </button>
-          ))}
-        </div>
-        
-        <div className="relative w-full lg:max-w-xs group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-emerald-500 transition-colors" size={16} />
+          </div>
           <input 
-            type="text" 
-            placeholder="Search resources..." 
-            className="w-full pl-12 pr-4 py-3 bg-slate-50 border-none rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-emerald-500/10 transition-all"
+            type="text" placeholder="Paste Drive Link or URL here..." 
+            className="w-full mt-4 bg-white/10 border border-white/20 rounded-2xl px-6 py-4 outline-none focus:ring-2 ring-emerald-500 text-sm"
+            value={link} onChange={(e) => setLink(e.target.value)}
           />
         </div>
       </div>
 
       {/* --- RESOURCE GRID --- */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        {resources.map((file) => (
-      
-          <motion.div 
-            key={file.id}
-            whileHover={{ y: -5 }}
-            className="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/20 group relative overflow-hidden"
-          >
-            <div className="flex justify-between items-start mb-6 relative z-10">
-              <div className={`p-4 rounded-2xl ${
-                file.type === 'PDF' ? 'bg-red-50 text-red-500' : 
-                file.type === 'Video' ? 'bg-blue-50 text-blue-500' : 
-                file.type === 'Link' ? 'bg-emerald-50 text-emerald-500' : 'bg-orange-50 text-orange-500'
-              }`}>
-                {file.type === 'Video' ? <Video size={24} /> : file.type === 'Link' ? <LinkIcon size={24} /> : <FileText size={24} />}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <AnimatePresence>
+          {resources.map(r => (
+            <motion.div key={r.id} layout initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+              className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center justify-between group hover:shadow-md transition-all"
+            >
+              <div className="flex items-center gap-4">
+                <div className="p-4 bg-emerald-50 text-emerald-600 rounded-2xl">
+                  {r.category === "Link" ? <Link size={20}/> : <FileText size={20}/>}
+                </div>
+                <div>
+                  <h3 className="font-black text-slate-800 text-sm leading-tight">{r.title}</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">{r.category} • {r.date}</p>
+                </div>
               </div>
-              <button className="p-2 text-slate-300 hover:text-slate-600 transition-colors">
-                <MoreVertical size={18} />
+              <button onClick={() => deleteResource(r.id)} className="text-slate-200 hover:text-rose-500 p-2 transition-colors">
+                <Trash2 size={18} />
               </button>
-            </div>
-
-            <div className="relative z-10">
-              <h4 className="font-black text-slate-800 text-sm truncate mb-1 group-hover:text-emerald-600 transition-colors tracking-tight">
-                {file.title}
-              </h4>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                {file.size} • {file.date}
-              </p>
-            </div>
-
-            <div className="mt-6 flex gap-2 relative z-10">
-              <button className="flex-1 py-3 bg-slate-50 hover:bg-emerald-500 hover:text-white rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-500 transition-all">
-                View
-              </button>
-              <button className="p-3 bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-xl transition-all">
-                <Download size={14} />
-              </button>
-            </div>
-
-            {/* Background Decoration */}
-            <div className="absolute -right-2 -bottom-2 w-20 h-20 bg-slate-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-700"></div>
-          </motion.div>
-        ))}
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </motion.div>
   );
 };
 
-export default ResourceVault;
+export default TeacherResourceVault;
